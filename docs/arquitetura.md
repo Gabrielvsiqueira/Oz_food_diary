@@ -807,24 +807,38 @@ O que afeta a arquitetura:
 
 ### Anúncios na Home (AdMob)
 
+✅ Implementado com o `google_mobile_ads` (banner adaptativo grande e UMP).
+
 - **Formato:** um **banner adaptativo fixo no rodapé da Home**, logo acima da
   barra de navegação, só na aba Home. Longe do botão de adicionar refeição e
   de outros botões: o AdMob pune cliques acidentais.
 - **Onde não entra:** login, onboarding, formulários e telas de tela cheia ao
   salvar refeição.
-- **Arquitetura:** `AdService` atrás de uma interface (os testes de widget não
-  carregam o SDK) e um widget `HomeBannerAd`. Uma flag `showAds`, que depois
-  vem do `EntitlementController` (premium = sem anúncio).
+- **Arquitetura:** `AdService` (`lib/services/ads/`) atrás de uma interface:
+  `GoogleAdService` no app, `DisabledAdService` nos testes e onde não há
+  AdMob, então os testes de widget não carregam o SDK. O widget
+  `HomeBannerAd` fica no `bottomNavigationBar` do Scaffold da Home: aparece
+  só nessa aba, e o botão de adicionar refeição flutua acima dele, com uma
+  folga de 8 px. A flag `showAds` depois vem do `EntitlementController`
+  (premium = sem anúncio).
 - **Sem anúncio, sem espaço:** sem internet ou sem anúncio disponível, o
   espaço do banner fecha, sem quadro vazio.
-- **Configuração:** o App ID do AdMob vai no `AndroidManifest.xml` e no
-  `Info.plist`; os IDs dos blocos vêm do `config/dev.json`. No debug, sempre
-  os **IDs de teste do Google**: clicar no próprio anúncio real pode banir a
-  conta.
-- **Consentimento:** o UMP (incluído no `google_mobile_ads`) mostra o
-  formulário onde a lei exige; o app oferece **anúncios não personalizados**,
-  coerente com o cuidado com dados de saúde. O ATT do iOS entra junto com o
-  iOS.
+- **Configuração:**
+  - **App ID:** Android pelo `manifestPlaceholders` do `build.gradle.kts`,
+    lendo `admob.appId` do `android/local.properties` (fora do git); iOS pelo
+    `GADApplicationIdentifier` do `Info.plist`, com `ADMOB_APP_ID` no
+    `ios/Flutter/Secrets.xcconfig`. Sem eles, os App IDs de teste do Google.
+  - **Blocos do banner:** `ADMOB_BANNER_ANDROID` e `ADMOB_BANNER_IOS` no
+    `config/dev.json` (`--dart-define-from-file`). Vazios, o debug usa os
+    **blocos de teste do Google** (clicar no próprio anúncio real pode banir
+    a conta) e a versão de release fica **sem anúncios**, para nunca publicar
+    com bloco de teste.
+- **Consentimento:** o UMP mostra o formulário onde a lei exige (Europa,
+  Reino Unido). Ele só roda quando a Home abre pela primeira vez, nunca no
+  login ou no onboarding; depois o SDK é inicializado. Os pedidos são sempre
+  de **anúncios não personalizados** (`nonPersonalizedAds: true`), coerente
+  com o cuidado com dados de saúde: rendem menos, e a escolha pode ser
+  revista quando houver receita. O ATT do iOS entra junto com o iOS.
 - **Conteúdo dos anúncios:** bloquear no painel do AdMob as categorias
   sensíveis que não combinam com um app de alimentação (por exemplo,
   produtos para emagrecer), conferindo os nomes das categorias no painel.
@@ -911,7 +925,7 @@ duas funcionalidades seguras:
 | 10 | Migration: `food_emoji` opcional + registro do consentimento ✅     | Publicação |
 | 11 | ID `dev.gabesiqueira.oz`, nome "Oz", ícone, idade mínima, links no Perfil | Publicação |
 | 12 | Consentimento no cadastro e no login com Google ✅                  | Publicação |
-| 13 | Banner do AdMob na Home + UMP                                       | Publicação |
+| 13 | Banner do AdMob na Home + UMP ✅                                    | Publicação |
 | 14 | Assinatura do Android, OAuth de produção, teste fechado no Play     | Publicação |
 
 ---
@@ -932,5 +946,5 @@ duas funcionalidades seguras:
 | `image_picker`                | Foto da refeição pela câmera ou galeria          |
 | `path_provider`               | Pasta de documentos do app, onde ficam as fotos  |
 | `flutter_launcher_icons` (dev) | Gera os ícones do Android e do iOS a partir da arte em `assets/icon/` |
-| `google_mobile_ads`           | Banner do AdMob e consentimento UMP (publicação) |
+| `google_mobile_ads`           | Banner do AdMob na Home e consentimento UMP      |
 | `url_launcher`                | Abrir a política e os termos no navegador        |
