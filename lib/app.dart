@@ -17,6 +17,8 @@ import 'controllers/reminder_controller.dart';
 import 'controllers/session_controller.dart';
 import 'controllers/sync_controller.dart';
 import 'database/app_database.dart';
+import 'repositories/consent_repository.dart';
+import 'repositories/drift_consent_repository.dart';
 import 'repositories/drift_food_repository.dart';
 import 'repositories/drift_meal_repository.dart';
 import 'repositories/drift_profile_repository.dart';
@@ -29,6 +31,7 @@ import 'repositories/profile_repository.dart';
 import 'repositories/session_repository.dart';
 import 'repositories/supabase_session_repository.dart';
 import 'repositories/supabase_sync_remote.dart';
+import 'services/consent_service.dart';
 import 'services/barcode_lookup_service.dart';
 import 'services/meal_photo_storage.dart';
 import 'services/photo_picker.dart';
@@ -109,6 +112,13 @@ class _OzAppState extends State<OzApp> {
         Provider<SessionRepository>(create: _sessionRepository),
         ChangeNotifierProvider(
           create: (context) => SessionController(context.read()),
+        ),
+        Provider<ConsentRepository>(
+          create: (_) => DriftConsentRepository(database),
+        ),
+        Provider(
+          create: (context) =>
+              ConsentService(context.read(), context.read<SessionController>()),
         ),
         ChangeNotifierProvider(create: (_) => OnboardingController()),
         ChangeNotifierProvider(

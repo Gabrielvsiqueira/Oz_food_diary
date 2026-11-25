@@ -319,6 +319,34 @@ abstract final class AppStrings {
       'Sua conta e todos os seus dados serão apagados para sempre. Essa ação não pode ser desfeita.';
   static const profileAccountDeleted = 'Conta excluída';
 
+  static const privacyPolicy = 'Política de privacidade';
+  static const termsOfUse = 'Termos de uso';
+  static const linkOpenFailed = 'Não foi possível abrir o link';
+
+  static const consentCheckboxLabel =
+      'Li e concordo com a Política de Privacidade e os Termos de Uso, e '
+      'autorizo o uso dos meus dados de saúde e alimentação para o '
+      'funcionamento do app.';
+  static const consentTitle = 'Seus dados, suas regras';
+  static const consentBody =
+      'Para calcular suas metas e registrar sua alimentação, o Oz usa dados '
+      'de saúde, que a LGPD protege de forma especial. Por isso, precisamos '
+      'do seu consentimento.';
+  static const consentPoints = [
+    'Usamos seus dados só para o app funcionar. Não vendemos e não usamos '
+        'seus dados de saúde para anúncios.',
+    'Seus dados ficam guardados no Brasil e você pode excluir a conta a '
+        'qualquer momento, no Perfil.',
+    'O Oz é para maiores de 18 anos e não substitui um nutricionista ou '
+        'médico.',
+  ];
+  static const consentAccept = 'Aceitar e continuar';
+  static const consentDecline = 'Não aceito';
+  static const consentDeclineTitle = 'Sair sem aceitar?';
+  static const consentDeclineMessage =
+      'Sem o consentimento não é possível usar o Oz. Você sairá da conta, e '
+      'pode voltar quando quiser.';
+
   static const authErrorInvalidCredentials = 'E-mail ou senha incorretos';
   static const authErrorEmailAlreadyRegistered =
       'Já existe uma conta com este e-mail';

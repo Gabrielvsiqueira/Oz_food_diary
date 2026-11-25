@@ -52,6 +52,8 @@ class FakeSyncRemote implements SyncRemote {
       for (final row in rows.cast<Map<String, Object?>>()) {
         final id = row['id']! as String;
         final current = stored[id];
+        // Aceites da política: só inserção (`on conflict do nothing`).
+        if (table == 'privacy_consents' && current != null) continue;
         final incoming = DateTime.parse(row['updated_at']! as String);
         if (current != null &&
             !DateTime.parse(

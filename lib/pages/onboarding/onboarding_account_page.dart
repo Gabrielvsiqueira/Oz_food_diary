@@ -7,9 +7,11 @@ import '../../configs/routes/app_routes.dart';
 import '../../controllers/onboarding_controller.dart';
 import '../../controllers/session_controller.dart';
 import '../../models/auth_failure.dart';
+import '../../services/consent_service.dart';
 import '../../services/validators.dart';
 import '../../widgets/buttons/primary_button.dart';
 import '../../widgets/inputs/app_text_field.dart';
+import '../../widgets/inputs/consent_checkbox.dart';
 import '../../widgets/layout/onboarding_scaffold.dart';
 import '../login/sign_in_flow.dart';
 
@@ -27,6 +29,7 @@ class _OnboardingAccountPageState extends State<OnboardingAccountPage> {
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
   bool _submitting = false;
+  bool _consented = false;
 
   @override
   void initState() {
@@ -50,6 +53,7 @@ class _OnboardingAccountPageState extends State<OnboardingAccountPage> {
   void _refresh() => setState(() {});
 
   bool get _isValid =>
+      _consented &&
       Validators.required(_name.text) == null &&
       Validators.email(_email.text) == null &&
       Validators.password(_password.text) == null &&
@@ -72,6 +76,9 @@ class _OnboardingAccountPageState extends State<OnboardingAccountPage> {
       showAuthFailure(context, failure);
       return;
     }
+    if (!mounted) return;
+    // O aceite marcado acima vale como consentimento da conta nova.
+    await context.read<ConsentService>().accept();
     if (!mounted) return;
     context.read<OnboardingController>().setName(_name.text);
     Navigator.of(
@@ -131,6 +138,11 @@ class _OnboardingAccountPageState extends State<OnboardingAccountPage> {
                 (value) =>
                     Validators.passwordConfirmation(value, _password.text),
               ),
+            ),
+            const SizedBox(height: AppConstants.spacingMd),
+            ConsentCheckbox(
+              value: _consented,
+              onChanged: (value) => setState(() => _consented = value),
             ),
           ],
         ),

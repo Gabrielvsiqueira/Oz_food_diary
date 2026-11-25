@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../configs/constants/app_constants.dart';
+import '../../configs/constants/legal_constants.dart';
 import '../../configs/constants/nutrition_constants.dart';
 import '../../configs/strings/string_extensions.dart';
 import '../../configs/routes/app_routes.dart';
@@ -12,17 +13,18 @@ import '../../controllers/sync_controller.dart';
 import '../../models/auth_failure.dart';
 import '../../models/enums/gender.dart';
 import '../../services/date_utils.dart';
+import '../../services/external_links.dart';
 import '../../services/validators.dart';
 import '../../widgets/avatar/initials_avatar.dart';
 import '../../widgets/buttons/primary_button.dart';
 import '../../widgets/cards/gender_option_card.dart';
 import '../../widgets/cards/sync_status_card.dart';
 import '../../widgets/dialogs/confirm_dialog.dart';
-import '../../widgets/dialogs/progress_dialog.dart';
 import '../../widgets/inputs/app_text_field.dart';
 import '../../widgets/inputs/wheel_picker.dart';
 import '../../widgets/sheets/wheel_picker_sheet.dart';
 import '../login/sign_in_flow.dart';
+import '../login/sign_out_flow.dart';
 
 /// Aba "Perfil". Mudar peso ou altura pede confirmação e recalcula as metas.
 class ProfilePage extends StatefulWidget {
@@ -178,47 +180,7 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  /// Sair apaga os dados do aparelho: antes, tenta enviar o que falta e,
-  /// se algo não subir, avisa que será perdido.
-  Future<void> _logout() async {
-    final sync = context.read<SyncController>();
-    final confirmed = await showConfirmDialog(
-      context,
-      title: AppStrings.profileLogoutTitle,
-      message: sync.isEnabled
-          ? AppStrings.profileLogoutSyncedMessage
-          : AppStrings.profileLogoutMessage,
-      confirmLabel: AppStrings.profileLogout,
-      destructive: true,
-    );
-    if (!confirmed || !mounted) return;
-
-    if (sync.isEnabled) {
-      final pending = await showProgressDialog(
-        context,
-        task: sync.flushBeforeLogout(),
-        message: AppStrings.profileLogoutSending,
-      );
-      if (!mounted) return;
-      if (pending > 0) {
-        final leave = await showConfirmDialog(
-          context,
-          title: AppStrings.profileLogoutPendingTitle,
-          message: AppStrings.profileLogoutPendingMessage(pending),
-          confirmLabel: AppStrings.profileLogoutAnyway,
-          destructive: true,
-        );
-        if (!leave || !mounted) return;
-      }
-    }
-
-    sync.stop();
-    await context.read<SessionController>().logout();
-    if (!mounted) return;
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
-  }
+  Future<void> _logout() => confirmAndSignOut(context);
 
   Future<void> _deleteAccount() async {
     final confirmed = await showConfirmDialog(
@@ -319,6 +281,25 @@ class _ProfilePageState extends State<ProfilePage> {
             const _RemindersLink(),
             const SizedBox(height: AppConstants.spacingMd),
             const _SyncStatus(),
+            const SizedBox(height: AppConstants.spacingMd),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppConstants.spacingSm,
+              children: [
+                TextButton(
+                  onPressed: () => openExternalLink(
+                    context,
+                    LegalConstants.privacyPolicyUrl,
+                  ),
+                  child: Text(AppStrings.privacyPolicy),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      openExternalLink(context, LegalConstants.termsUrl),
+                  child: Text(AppStrings.termsOfUse),
+                ),
+              ],
+            ),
             Center(
               child: TextButton(
                 onPressed: _deleteAccount,
