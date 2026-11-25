@@ -67,6 +67,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.1
   build_runner: ^2.16.2
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -88,3 +89,21 @@ flutter:
           weight: 500
         - asset: assets/fonts/HostGrotesk-SemiBold.ttf
           weight: 600
+
+# Ícone do app: anel de macros (docs/arquitetura.md, seção 10). As imagens
+# saem de `flutter test tool/app_icon/render_icons_test.dart`; depois,
+# `dart run flutter_launcher_icons` gera os ícones do Android e do iOS.
+# Atenção: o gerador troca, por engano, ASSETCATALOG_COMPILER_GENERATE_SWIFT_
+# ASSET_SYMBOL_EXTENSIONS de YES para AppIcon no project.pbxproj do iOS;
+# desfaça essa mudança antes de commitar.
+flutter_launcher_icons:
+  image_path: "assets/icon/icon.png"
+  android: "ic_launcher"
+  adaptive_icon_background: "#0C0B09"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
+  # O anel já vem dimensionado para a área segura (render_icons_test.dart).
+  adaptive_icon_foreground_inset: 0
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#0C0B09"
