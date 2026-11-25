@@ -690,13 +690,39 @@ que os valores nutricionais são estimativas e que o uso é para maiores de
 
 ### Mudanças no app
 
-- **Consentimento registrado:** caixa de seleção no cadastro e, para quem
-  entra pelo Google (conta criada sem formulário), uma tela de aceite. O
-  perfil guarda a data e a versão da política aceita; quem já tem conta vê o
-  aceite uma vez. Precisa de migration no Supabase, junto com a que torna
-  `meal_items.food_emoji` opcional.
+- **Consentimento registrado** (✅ implementado): tabela própria
+  `privacy_consents`, uma linha por usuário e versão da política
+  (`policy_version`, `accepted_at`).
+  - **Por que não colunas em `profiles`:** o perfil segue "última edição
+    vence", então uma edição offline antiga poderia sobrescrever o aceite, e
+    cada aceite novo apagaria o anterior. A LGPD (art. 8º, § 2º) põe no
+    controlador o ônus de provar o consentimento: um registro que não muda,
+    com o histórico das versões, é a prova mais sólida.
+  - **Só inserção no servidor:** a RLS tem policy de leitura e de criação,
+    sem update nem delete; o `push_changes` grava com `on conflict do
+    nothing`. As linhas só somem com a exclusão da conta (cascata).
+  - **ID determinístico:** UUID v5 de usuário + versão (`privacyConsentId`).
+    Aceitar de novo, em qualquer aparelho, cai na mesma linha, e o primeiro
+    aceite é o que fica.
+  - **No aparelho:** tabela `privacy_consents` (banco local versão 6) com as
+    colunas de sync, na lista `userTables`: sobe no push e desce no pull como
+    as outras; o logout apaga.
+  - **Onde aparece:** caixa de seleção na etapa "Crie sua conta" (o botão só
+    libera com ela marcada; o aceite é gravado logo depois do cadastro) e a
+    tela `ConsentPage` para quem entra sem passar pelo cadastro (conta nova
+    pelo Google, contas antigas) ou quando a versão muda. O splash e o
+    `enterAfterSignIn` verificam o aceite; o splash sincroniza antes de pedir,
+    caso o aceite tenha sido feito em outro aparelho. "Não aceito" leva ao
+    logout (`confirmAndSignOut`, o mesmo fluxo do Perfil).
+  - **Nova versão da política:** aumentar `LegalConstants.privacyPolicyVersion`
+    faz todos aceitarem de novo uma vez.
+  - Migration `20261124000000_privacy_consents.sql`, que também torna
+    `meal_items.food_emoji` opcional. **Precisa rodar no Supabase antes de
+    publicar o app**: sem a tabela, o download falha e o `push_changes` antigo
+    descartaria os aceites.
 - **Idade mínima:** o seletor de idade do onboarding começa em 18.
-- **Links no Perfil:** política, termos e excluir conta.
+- **Links no Perfil** (✅ implementado): política e termos abrem no navegador
+  (`url_launcher`), ao lado de "Excluir conta".
 - **Identidade:** troca do ID nas duas plataformas, nome "Oz" e o ícone.
 
 ### Ícone
@@ -866,9 +892,9 @@ duas funcionalidades seguras:
 | 7 | Foto da refeição (câmera e galeria) ✅                                 | 3       |
 | 8 | Gráfico de evolução do peso ✅ (sem o histórico de metas na tela)     | 3       |
 | 9 | Catálogo do IBGE no lugar da TACO + barra de macros + ranking da busca ✅ | 3 |
-| 10 | Migration: `food_emoji` opcional + registro do consentimento        | Publicação |
+| 10 | Migration: `food_emoji` opcional + registro do consentimento ✅     | Publicação |
 | 11 | ID `dev.gabesiqueira.oz`, nome "Oz", ícone, idade mínima, links no Perfil | Publicação |
-| 12 | Consentimento no cadastro e no login com Google                     | Publicação |
+| 12 | Consentimento no cadastro e no login com Google ✅                  | Publicação |
 | 13 | Banner do AdMob na Home + UMP                                       | Publicação |
 | 14 | Assinatura do Android, OAuth de produção, teste fechado no Play     | Publicação |
 
@@ -891,3 +917,4 @@ duas funcionalidades seguras:
 | `path_provider`               | Pasta de documentos do app, onde ficam as fotos  |
 | `flutter_launcher_icons` (dev) | Gera os ícones do Android e do iOS a partir de uma arte (publicação) |
 | `google_mobile_ads`           | Banner do AdMob e consentimento UMP (publicação) |
+| `url_launcher`                | Abrir a política e os termos no navegador        |
