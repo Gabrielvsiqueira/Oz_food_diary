@@ -720,7 +720,10 @@ que os valores nutricionais são estimativas e que o uso é para maiores de
     `meal_items.food_emoji` opcional. **Precisa rodar no Supabase antes de
     publicar o app**: sem a tabela, o download falha e o `push_changes` antigo
     descartaria os aceites.
-- **Idade mínima:** o seletor de idade do onboarding começa em 18.
+- **Idade mínima** (✅ implementado): `NutritionConstants.minAge` = 18; o
+  seletor do onboarding e o do Perfil começam em 18, com o aviso "O Oz é para
+  maiores de 18 anos" no onboarding. Perfis antigos com idade menor abrem o
+  seletor do Perfil já em 18.
 - **Links no Perfil** (✅ implementado): política e termos abrem no navegador
   (`url_launcher`), ao lado de "Excluir conta".
 - **Identidade:** troca do ID nas duas plataformas, nome "Oz" e o ícone.
@@ -732,11 +735,24 @@ iguais com as cores de carboidrato (`#FBBF24`), proteína (`#6AA8F0`) e
 gordura (`#C88BF0`), sobre o fundo do app (`#0C0B09`). Lembra um prato visto
 de cima e repete a barra de macros, que substituiu os emojis.
 
-- Gerado pelo `flutter_launcher_icons` a partir de uma arte de 1024 px.
-- Android: ícone adaptativo (anel na frente, fundo escuro atrás), com o anel
-  dentro da área segura de 66% para não ser cortado por nenhuma máscara, e
-  versão monocromática para os ícones temáticos do Android 13+.
-- iOS: sem transparência. Play Store: a mesma arte em 512 px.
+- ✅ Implementado. A arte é desenhada pelo próprio Flutter
+  (`tool/app_icon/render_icons_test.dart`, com as cores de `AppColors`), sem
+  depender de editor de imagem. Ela gera, em `assets/icon/`, o ícone inteiro
+  de 1024 px (`icon.png`), o primeiro plano do adaptativo
+  (`icon_foreground.png`) e a versão monocromática (`icon_monochrome.png`), e
+  o ícone da ficha do Google Play em `store/play_icon_512.png`.
+- O `flutter_launcher_icons` (configurado no `pubspec.yaml`) gera a partir
+  delas os ícones de todos os tamanhos do Android e do iOS.
+- Android: ícone adaptativo (anel na frente, fundo `#0C0B09` atrás). O anel
+  ocupa 46% do lado, dentro da área segura de 66 dp (de 108 dp) para não ser
+  cortado por nenhuma máscara; por isso a margem extra do gerador fica em 0.
+  Versão monocromática para os ícones temáticos do Android 13+.
+- iOS: sem transparência (fundo `#0C0B09`).
+- Para mudar o desenho: editar o script, rodar
+  `flutter test tool/app_icon/render_icons_test.dart` e
+  `dart run flutter_launcher_icons`. O gerador troca por engano um ajuste do
+  `project.pbxproj` do iOS (`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`
+  vira `AppIcon`); essa mudança deve ser desfeita.
 
 ### Fora do código
 
@@ -915,6 +931,6 @@ duas funcionalidades seguras:
 | `mobile_scanner`              | Leitura de código de barras pela câmera          |
 | `image_picker`                | Foto da refeição pela câmera ou galeria          |
 | `path_provider`               | Pasta de documentos do app, onde ficam as fotos  |
-| `flutter_launcher_icons` (dev) | Gera os ícones do Android e do iOS a partir de uma arte (publicação) |
+| `flutter_launcher_icons` (dev) | Gera os ícones do Android e do iOS a partir da arte em `assets/icon/` |
 | `google_mobile_ads`           | Banner do AdMob e consentimento UMP (publicação) |
 | `url_launcher`                | Abrir a política e os termos no navegador        |
