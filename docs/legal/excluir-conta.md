@@ -1,6 +1,6 @@
 # Excluir sua conta do Oz
 
-Você pode excluir sua conta do **Oz: Contador de Calorias** a qualquer
+Você pode excluir sua conta do **Oz - Contador de calorias** a qualquer
 momento.
 
 ## Pelo app (mais rápido)

@@ -2,7 +2,7 @@
 
 **Versão 1.0** · Última atualização: [DATA DA PUBLICAÇÃO]
 
-Esta política explica quais dados o aplicativo **Oz: Contador de Calorias**
+Esta política explica quais dados o aplicativo **Oz - Contador de calorias**
 ("Oz") coleta, para que eles servem, com quem são compartilhados e como você
 pode controlá-los. Ela segue a Lei Geral de Proteção de Dados Pessoais (Lei
 nº 13.709/2018, "LGPD").

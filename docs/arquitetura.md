@@ -637,7 +637,7 @@ que justifiquem os US$ 99 por ano.
 | -------------------------- | ------------------------------------------------------------- |
 | ID (Android e iOS)         | **`dev.gabesiqueira.oz`**, do domínio `gabesiqueira.dev` ao contrário |
 | Nome na tela inicial       | **Oz**                                                        |
-| Nome na loja               | **Oz: Contador de Calorias**                                  |
+| Nome na loja               | **Oz - Contador de calorias**                                 |
 | Conta no Google Play       | Pessoal                                                       |
 | Responsável pelos dados    | Gabriel Vitor Siqueira (controlador, na LGPD)                 |
 | Contato público            | `gabesiqueira25@gmail.com`                                    |
@@ -730,10 +730,13 @@ que os valores nutricionais são estimativas e que o uso é para maiores de
 
 ### Ícone
 
-**Anel de macros sobre fundo escuro:** um anel grosso dividido em três arcos
-iguais com as cores de carboidrato (`#FBBF24`), proteína (`#6AA8F0`) e
-gordura (`#C88BF0`), sobre o fundo do app (`#0C0B09`). Lembra um prato visto
-de cima e repete a barra de macros, que substituiu os emojis.
+**Anel verde com o logo "Oz" sobre fundo escuro:** um anel fino de três
+arcos iguais na cor principal do app (`#66D97A`) e, dentro dele, o mesmo logo
+da tela inicial (`OzLogo`: "O" branco e "z" verde, em Georgia Itálico), sobre
+o fundo do app (`#0C0B09`). As três aberturas do anel lembram os três macros.
+A primeira versão tinha só o anel grosso com as cores dos macros; o logo
+dentro deixa o ícone reconhecível como o Oz, e uma cor só no anel combina com
+o resto do app e continua legível em tamanho pequeno.
 
 - ✅ Implementado. A arte é desenhada pelo próprio Flutter
   (`tool/app_icon/render_icons_test.dart`, com as cores de `AppColors`), sem
@@ -743,14 +746,18 @@ de cima e repete a barra de macros, que substituiu os emojis.
   o ícone da ficha do Google Play em `store/play_icon_512.png`.
 - O `flutter_launcher_icons` (configurado no `pubspec.yaml`) gera a partir
   delas os ícones de todos os tamanhos do Android e do iOS.
-- Android: ícone adaptativo (anel na frente, fundo `#0C0B09` atrás). O anel
-  ocupa 46% do lado, dentro da área segura de 66 dp (de 108 dp) para não ser
-  cortado por nenhuma máscara; por isso a margem extra do gerador fica em 0.
+- Android: ícone adaptativo (anel e logo na frente, fundo `#0C0B09` atrás).
+  O anel ocupa 46% do lado, dentro da área segura de 66 dp (de 108 dp) para
+  não ser cortado por nenhuma máscara; por isso a margem extra do gerador fica em 0.
   Versão monocromática para os ícones temáticos do Android 13+.
 - iOS: sem transparência (fundo `#0C0B09`).
+- O script lê a Georgia Itálico do macOS
+  (`/System/Library/Fonts/Supplemental/Georgia Italic.ttf`), a mesma fonte do
+  `OzLogo`; por isso só roda num Mac. A fonte vira desenho na imagem e não é
+  distribuída com o app.
 - Para mudar o desenho: editar o script, rodar
   `flutter test tool/app_icon/render_icons_test.dart` e
-  `dart run flutter_launcher_icons`. O gerador troca por engano um ajuste do
+  `flutter pub run flutter_launcher_icons`. O gerador troca por engano um ajuste do
   `project.pbxproj` do iOS (`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`
   vira `AppIcon`); essa mudança deve ser desfeita.
 

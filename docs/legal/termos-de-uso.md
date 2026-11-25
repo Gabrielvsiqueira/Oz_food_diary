@@ -2,7 +2,7 @@
 
 **Versão 1.0** · Última atualização: [DATA DA PUBLICAÇÃO]
 
-Estes termos regem o uso do aplicativo **Oz: Contador de Calorias** ("Oz"),
+Estes termos regem o uso do aplicativo **Oz - Contador de calorias** ("Oz"),
 desenvolvido por **Gabriel Vitor Siqueira**. Ao criar uma conta, você
 concorda com eles e com a
 [Política de Privacidade](https://gabesiqueira.dev/oz/privacidade).
