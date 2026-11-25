@@ -102,7 +102,8 @@ class _ProfilePageState extends State<ProfilePage> {
     final age = await showWheelPickerSheet(
       context,
       title: AppStrings.ageLabel,
-      initial: _age,
+      // Perfis antigos podem ter idade abaixo do mínimo atual.
+      initial: _age.clamp(NutritionConstants.minAge, NutritionConstants.maxAge),
       builder: (value, onChanged) => IntWheelPicker(
         min: NutritionConstants.minAge,
         max: NutritionConstants.maxAge,

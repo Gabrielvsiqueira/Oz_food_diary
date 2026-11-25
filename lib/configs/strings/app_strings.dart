@@ -75,6 +75,7 @@ abstract final class AppStrings {
   static const onboardingAgeTitle = 'Quantos anos você tem?';
   static const onboardingAgeSubtitle =
       'Cada faixa etária responde de forma única';
+  static const onboardingAgeMinimum = 'O Oz é para maiores de 18 anos.';
   static const onboardingHeightTitle = 'Qual é sua altura?';
   static const onboardingWeightTitle = 'Qual é seu peso?';
   static const onboardingEstimateSubtitle = 'Você pode inserir uma estimativa';

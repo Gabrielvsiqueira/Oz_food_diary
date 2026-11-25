@@ -29,7 +29,10 @@ class NutritionConstants {
   static const double maxHeightCm = 250;
   static const double minWeightKg = 30;
   static const double maxWeightKg = 300;
-  static const int minAge = 13;
+
+  /// O Oz é para maiores de 18 anos (termos de uso e docs/arquitetura.md,
+  /// seção 10).
+  static const int minAge = 18;
   static const int maxAge = 100;
   static const int maxFoodGrams = 5000;
 }
