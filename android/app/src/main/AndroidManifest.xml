@@ -3,7 +3,7 @@
     <!-- Lembretes de refeição: reagenda depois que o aparelho reinicia. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
-        android:label="oz_contador_de_calorias"
+        android:label="Oz"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- App ID do AdMob, definido no build.gradle.kts. -->
