@@ -6,6 +6,10 @@
         android:label="oz_contador_de_calorias"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- App ID do AdMob, definido no build.gradle.kts. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

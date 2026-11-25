@@ -1,2 +1,4 @@
 #include "Generated.xcconfig"
+// App ID de teste do AdMob; o real vai no Secrets.xcconfig.
+ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511
 #include? "Secrets.xcconfig"

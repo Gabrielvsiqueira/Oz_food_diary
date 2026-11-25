@@ -31,6 +31,7 @@ import 'repositories/profile_repository.dart';
 import 'repositories/session_repository.dart';
 import 'repositories/supabase_session_repository.dart';
 import 'repositories/supabase_sync_remote.dart';
+import 'services/ads/ad_service.dart';
 import 'services/consent_service.dart';
 import 'services/barcode_lookup_service.dart';
 import 'services/meal_photo_storage.dart';
@@ -45,6 +46,7 @@ class OzApp extends StatefulWidget {
     required this.photos,
     required this.reminders,
     this.supabase,
+    this.ads = const DisabledAdService(),
   });
 
   final AppDatabase database;
@@ -53,6 +55,9 @@ class OzApp extends StatefulWidget {
 
   /// Sem cliente (Supabase não configurado), usa a sessão local.
   final SupabaseClient? supabase;
+
+  /// Anúncios; desligados por padrão (testes).
+  final AdService ads;
 
   @override
   State<OzApp> createState() => _OzAppState();
@@ -91,6 +96,7 @@ class _OzAppState extends State<OzApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<AdService>.value(value: widget.ads),
         Provider<FoodRepository>(create: (_) => DriftFoodRepository(database)),
         Provider(
           create: (_) => OpenFoodFactsRepository(),
