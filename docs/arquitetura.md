@@ -4,8 +4,9 @@ Documento de decisões de arquitetura do Oz para as fases de banco de dados,
 autenticação, API externa e recursos nativos. Nada aqui está implementado
 ainda; serve de referência para a implementação e para o relatório.
 
-> **Status:** decisões aprovadas. A [Monetização](#10-monetização) e a
-> [Visão futura](#11-visão-futura) ficam para depois da Entrega 3.
+> **Status:** Entregas 2 e 3 implementadas. A [Publicação](#10-publicação) é
+> a fase atual; a [Monetização](#11-monetização) começa pelo banner do AdMob, e
+> a [Visão futura](#12-visão-futura) fica para depois.
 
 ---
 
@@ -20,10 +21,11 @@ ainda; serve de referência para a implementação e para o relatório.
 7. [Leitura de código de barras](#7-leitura-de-código-de-barras)
 8. [Lembretes de refeição](#8-lembretes-de-refeição)
 9. [Evolução de peso e histórico de metas](#9-evolução-de-peso-e-histórico-de-metas)
-10. [Monetização](#10-monetização)
-11. [Visão futura](#11-visão-futura)
-12. [Ordem de implementação](#12-ordem-de-implementação)
-13. [Novas dependências](#13-novas-dependências)
+10. [Publicação](#10-publicação)
+11. [Monetização](#11-monetização)
+12. [Visão futura](#12-visão-futura)
+13. [Ordem de implementação](#13-ordem-de-implementação)
+14. [Novas dependências](#14-novas-dependências)
 
 ---
 
@@ -624,7 +626,158 @@ flowchart TD
 
 ---
 
-## 10. Monetização
+## 10. Publicação
+
+Primeira publicação no **Google Play**; o iOS fica para quando houver usuários
+que justifiquem os US$ 99 por ano.
+
+### Identidade do app
+
+| Decisão                    | Escolha                                                       |
+| -------------------------- | ------------------------------------------------------------- |
+| ID (Android e iOS)         | **`dev.gabesiqueira.oz`**, do domínio `gabesiqueira.dev` ao contrário |
+| Nome na tela inicial       | **Oz**                                                        |
+| Nome na loja               | **Oz - Contador de calorias**                                 |
+| Conta no Google Play       | Pessoal                                                       |
+| Responsável pelos dados    | Gabriel Vitor Siqueira (controlador, na LGPD)                 |
+| Contato público            | `gabesiqueira25@gmail.com`                                    |
+| Idade mínima               | **18 anos**                                                   |
+
+- O ID **não muda depois de publicado** (outro ID é outro app). O nome na loja
+  e o da tela inicial podem mudar a qualquer momento.
+- Ninguém verifica o domínio do ID; ele só garante que o nome é único. O
+  domínio precisa ser do desenvolvedor de verdade para o `app-ads.txt` e para
+  as páginas públicas, e **precisa continuar renovado**: sem a política no
+  ar, o Play pode suspender o app.
+- Idade mínima de 18 anos porque contagem de calorias tem risco com
+  transtornos alimentares, e anúncio para menores tem regras próprias.
+- **Conta pessoal:** antes da produção, o Play exige um teste fechado com
+  pelo menos 12 testadores por 14 dias seguidos.
+
+### Páginas públicas (`gabesiqueira.dev`)
+
+| Endereço                 | Para quê                                                              |
+| ------------------------ | --------------------------------------------------------------------- |
+| `/oz/privacidade`        | Política de privacidade (loja, tela de consentimento do Google, app) |
+| `/oz/termos`             | Termos de uso                                                         |
+| `/oz/excluir-conta`      | Pedido de exclusão fora do app, exigido pelo Google Play              |
+| `/app-ads.txt`           | Confirma ao AdMob que os anúncios do app são do desenvolvedor         |
+
+O `.dev` só funciona com HTTPS, o que o Google exige nessas páginas. O
+domínio cadastrado como site do desenvolvedor no Play Console tem que ser o
+mesmo do `app-ads.txt`.
+
+### Política de privacidade
+
+Dados de saúde são **dados pessoais sensíveis** (LGPD, art. 11): a base legal é
+o **consentimento específico**. O que a política cobre:
+
+| Tema                         | No Oz                                                                 |
+| ---------------------------- | --------------------------------------------------------------------- |
+| Dados coletados              | E-mail e nome; perfil (sexo, idade, altura, peso); refeições, metas e histórico de peso |
+| Só no aparelho               | Fotos das refeições, lembretes, produtos do código de barras          |
+| Finalidade                   | Calcular metas e registrar a alimentação; exibir anúncios            |
+| Base legal                   | Consentimento específico (dados de saúde); execução do serviço (conta) |
+| Compartilhamento             | Supabase (armazenamento); Google (login e AdMob); Open Food Facts recebe só o código de barras |
+| Onde ficam                   | Supabase em **South America (São Paulo)**; o Google processa dados fora do Brasil, então a política cita a transferência internacional (art. 33) |
+| Retenção                     | Até o usuário excluir a conta, o que apaga tudo no servidor          |
+| Direitos do titular          | Acesso, correção, exclusão e revogação do consentimento (art. 18), pelo e-mail de contato |
+| Idade                        | Uso só por maiores de 18 anos                                         |
+
+Os **termos de uso** dizem que o app não substitui nutricionista ou médico,
+que os valores nutricionais são estimativas e que o uso é para maiores de
+18 anos. Revisão por advogado fica para quando o app gerar receita.
+
+### Mudanças no app
+
+- **Consentimento registrado** (✅ implementado): tabela própria
+  `privacy_consents`, uma linha por usuário e versão da política
+  (`policy_version`, `accepted_at`).
+  - **Por que não colunas em `profiles`:** o perfil segue "última edição
+    vence", então uma edição offline antiga poderia sobrescrever o aceite, e
+    cada aceite novo apagaria o anterior. A LGPD (art. 8º, § 2º) põe no
+    controlador o ônus de provar o consentimento: um registro que não muda,
+    com o histórico das versões, é a prova mais sólida.
+  - **Só inserção no servidor:** a RLS tem policy de leitura e de criação,
+    sem update nem delete; o `push_changes` grava com `on conflict do
+    nothing`. As linhas só somem com a exclusão da conta (cascata).
+  - **ID determinístico:** UUID v5 de usuário + versão (`privacyConsentId`).
+    Aceitar de novo, em qualquer aparelho, cai na mesma linha, e o primeiro
+    aceite é o que fica.
+  - **No aparelho:** tabela `privacy_consents` (banco local versão 6) com as
+    colunas de sync, na lista `userTables`: sobe no push e desce no pull como
+    as outras; o logout apaga.
+  - **Onde aparece:** caixa de seleção na etapa "Crie sua conta" (o botão só
+    libera com ela marcada; o aceite é gravado logo depois do cadastro) e a
+    tela `ConsentPage` para quem entra sem passar pelo cadastro (conta nova
+    pelo Google, contas antigas) ou quando a versão muda. O splash e o
+    `enterAfterSignIn` verificam o aceite; o splash sincroniza antes de pedir,
+    caso o aceite tenha sido feito em outro aparelho. "Não aceito" leva ao
+    logout (`confirmAndSignOut`, o mesmo fluxo do Perfil).
+  - **Nova versão da política:** aumentar `LegalConstants.privacyPolicyVersion`
+    faz todos aceitarem de novo uma vez.
+  - Migration `20261124000000_privacy_consents.sql`, que também torna
+    `meal_items.food_emoji` opcional. **Precisa rodar no Supabase antes de
+    publicar o app**: sem a tabela, o download falha e o `push_changes` antigo
+    descartaria os aceites.
+- **Idade mínima** (✅ implementado): `NutritionConstants.minAge` = 18; o
+  seletor do onboarding e o do Perfil começam em 18, com o aviso "O Oz é para
+  maiores de 18 anos" no onboarding. Perfis antigos com idade menor abrem o
+  seletor do Perfil já em 18.
+- **Links no Perfil** (✅ implementado): política e termos abrem no navegador
+  (`url_launcher`), ao lado de "Excluir conta".
+- **Identidade:** troca do ID nas duas plataformas, nome "Oz" e o ícone.
+
+### Ícone
+
+**Anel verde com o logo "Oz" sobre fundo escuro:** um anel fino de três
+arcos iguais na cor principal do app (`#66D97A`) e, dentro dele, o mesmo logo
+da tela inicial (`OzLogo`: "O" branco e "z" verde, em Georgia Itálico), sobre
+o fundo do app (`#0C0B09`). As três aberturas do anel lembram os três macros.
+A primeira versão tinha só o anel grosso com as cores dos macros; o logo
+dentro deixa o ícone reconhecível como o Oz, e uma cor só no anel combina com
+o resto do app e continua legível em tamanho pequeno.
+
+- ✅ Implementado. A arte é desenhada pelo próprio Flutter
+  (`tool/app_icon/render_icons_test.dart`, com as cores de `AppColors`), sem
+  depender de editor de imagem. Ela gera, em `assets/icon/`, o ícone inteiro
+  de 1024 px (`icon.png`), o primeiro plano do adaptativo
+  (`icon_foreground.png`) e a versão monocromática (`icon_monochrome.png`), e
+  o ícone da ficha do Google Play em `store/play_icon_512.png`.
+- O `flutter_launcher_icons` (configurado no `pubspec.yaml`) gera a partir
+  delas os ícones de todos os tamanhos do Android e do iOS.
+- Android: ícone adaptativo (anel e logo na frente, fundo `#0C0B09` atrás).
+  O anel ocupa 46% do lado, dentro da área segura de 66 dp (de 108 dp) para
+  não ser cortado por nenhuma máscara; por isso a margem extra do gerador fica em 0.
+  Versão monocromática para os ícones temáticos do Android 13+.
+- iOS: sem transparência (fundo `#0C0B09`).
+- O script lê a Georgia Itálico do macOS
+  (`/System/Library/Fonts/Supplemental/Georgia Italic.ttf`), a mesma fonte do
+  `OzLogo`; por isso só roda num Mac. A fonte vira desenho na imagem e não é
+  distribuída com o app.
+- Para mudar o desenho: editar o script, rodar
+  `flutter test tool/app_icon/render_icons_test.dart` e
+  `flutter pub run flutter_launcher_icons`. O gerador troca por engano um ajuste do
+  `project.pbxproj` do iOS (`ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS`
+  vira `AppIcon`); essa mudança deve ser desfeita.
+
+### Fora do código
+
+- **Chave de assinatura do Android:** gerada uma vez, com backup fora do
+  computador e nunca no git.
+- **Login com Google:** o ID novo pede clientes OAuth novos (o Android usa ID
+  + SHA-1; o iOS, o bundle ID). Cadastrar os SHA-1 do debug, da chave de
+  *upload* e da *Play App Signing*; sem o último, o login funciona no debug e
+  falha na versão da loja. A tela de consentimento OAuth vai de "teste" para
+  "produção", com o link da política.
+- **Play Console:** segurança dos dados (igual à política), declaração de app
+  de saúde, classificação indicativa, público-alvo 18+, "contém anúncios".
+- **Material da loja:** ícone de 512 px, imagem de destaque e capturas de
+  tela.
+
+---
+
+## 11. Monetização
 
 Implementada **depois da Entrega 3**, para que as entregas não dependam disso.
 
@@ -659,9 +812,49 @@ O que afeta a arquitetura:
   webhook (Edge Function) e um `EntitlementController` no app expondo
   `isPremium`, com cache local para funcionar offline.
 
+### Anúncios na Home (AdMob)
+
+✅ Implementado com o `google_mobile_ads` (banner adaptativo grande e UMP).
+
+- **Formato:** um **banner adaptativo fixo no rodapé da Home**, logo acima da
+  barra de navegação, só na aba Home. Longe do botão de adicionar refeição e
+  de outros botões: o AdMob pune cliques acidentais.
+- **Onde não entra:** login, onboarding, formulários e telas de tela cheia ao
+  salvar refeição.
+- **Arquitetura:** `AdService` (`lib/services/ads/`) atrás de uma interface:
+  `GoogleAdService` no app, `DisabledAdService` nos testes e onde não há
+  AdMob, então os testes de widget não carregam o SDK. O widget
+  `HomeBannerAd` fica no `bottomNavigationBar` do Scaffold da Home: aparece
+  só nessa aba, e o botão de adicionar refeição flutua acima dele, com uma
+  folga de 8 px. A flag `showAds` depois vem do `EntitlementController`
+  (premium = sem anúncio).
+- **Sem anúncio, sem espaço:** sem internet ou sem anúncio disponível, o
+  espaço do banner fecha, sem quadro vazio.
+- **Configuração:**
+  - **App ID:** Android pelo `manifestPlaceholders` do `build.gradle.kts`,
+    lendo `admob.appId` do `android/local.properties` (fora do git); iOS pelo
+    `GADApplicationIdentifier` do `Info.plist`, com `ADMOB_APP_ID` no
+    `ios/Flutter/Secrets.xcconfig`. Sem eles, os App IDs de teste do Google.
+  - **Blocos do banner:** `ADMOB_BANNER_ANDROID` e `ADMOB_BANNER_IOS` no
+    `config/dev.json` (`--dart-define-from-file`). Vazios, o debug usa os
+    **blocos de teste do Google** (clicar no próprio anúncio real pode banir
+    a conta) e a versão de release fica **sem anúncios**, para nunca publicar
+    com bloco de teste.
+- **Consentimento:** o UMP mostra o formulário onde a lei exige (Europa,
+  Reino Unido). Ele só roda quando a Home abre pela primeira vez, nunca no
+  login ou no onboarding; depois o SDK é inicializado. Os pedidos são sempre
+  de **anúncios não personalizados** (`nonPersonalizedAds: true`), coerente
+  com o cuidado com dados de saúde: rendem menos, e a escolha pode ser
+  revista quando houver receita. O ATT do iOS entra junto com o iOS.
+- **Conteúdo dos anúncios:** bloquear no painel do AdMob as categorias
+  sensíveis que não combinam com um app de alimentação (por exemplo,
+  produtos para emagrecer), conferindo os nomes das categorias no painel.
+- **Fora do código:** conta no AdMob com os dados fiscais, cadastro do app
+  (com anúncios limitados até vincular à loja) e o `app-ads.txt` no domínio.
+
 ---
 
-## 11. Visão futura
+## 12. Visão futura
 
 Ideias para depois da Entrega 3. Nada aqui entra nas entregas da faculdade;
 fica registrado para que as decisões de agora não impeçam essa evolução.
@@ -723,7 +916,7 @@ duas funcionalidades seguras:
 
 ---
 
-## 12. Ordem de implementação
+## 13. Ordem de implementação
 
 | # | Etapa                                                                 | Entrega |
 | - | --------------------------------------------------------------------- | ------- |
@@ -735,10 +928,16 @@ duas funcionalidades seguras:
 | 6 | Leitura de código de barras + API da Open Food Facts ✅                | 3       |
 | 7 | Foto da refeição (câmera e galeria) ✅                                 | 3       |
 | 8 | Gráfico de evolução do peso ✅ (sem o histórico de metas na tela)     | 3       |
+| 9 | Catálogo do IBGE no lugar da TACO + barra de macros + ranking da busca ✅ | 3 |
+| 10 | Migration: `food_emoji` opcional + registro do consentimento ✅     | Publicação |
+| 11 | ID `dev.gabesiqueira.oz`, nome "Oz", ícone, idade mínima, links no Perfil | Publicação |
+| 12 | Consentimento no cadastro e no login com Google ✅                  | Publicação |
+| 13 | Banner do AdMob na Home + UMP ✅                                    | Publicação |
+| 14 | Assinatura do Android, OAuth de produção, teste fechado no Play     | Publicação |
 
 ---
 
-## 13. Novas dependências
+## 14. Novas dependências
 
 | Pacote                        | Uso                                              |
 | ----------------------------- | ------------------------------------------------ |
@@ -753,3 +952,6 @@ duas funcionalidades seguras:
 | `mobile_scanner`              | Leitura de código de barras pela câmera          |
 | `image_picker`                | Foto da refeição pela câmera ou galeria          |
 | `path_provider`               | Pasta de documentos do app, onde ficam as fotos  |
+| `flutter_launcher_icons` (dev) | Gera os ícones do Android e do iOS a partir da arte em `assets/icon/` |
+| `google_mobile_ads`           | Banner do AdMob na Home e consentimento UMP      |
+| `url_launcher`                | Abrir a política e os termos no navegador        |

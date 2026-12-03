@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/meal.dart';
 import '../../models/product_info.dart';
 import '../../pages/barcode_scanner/barcode_scanner_page.dart';
+import '../../pages/consent/consent_page.dart';
 import '../../pages/food_search/food_search_page.dart';
 import '../../pages/login/login_page.dart';
 import '../../pages/main_shell/main_shell_page.dart';
@@ -30,6 +31,9 @@ class RouteGenerator {
       AppRoutes.splash => const SplashPage(),
       AppRoutes.welcome => const WelcomePage(),
       AppRoutes.login => const LoginPage(),
+      AppRoutes.consent => ConsentPage(
+        nextRoute: settings.arguments! as String,
+      ),
       AppRoutes.onboardingGoal => const OnboardingGoalPage(),
       AppRoutes.onboardingGender => const OnboardingGenderPage(),
       AppRoutes.onboardingAge => const OnboardingAgePage(),

@@ -10,6 +10,7 @@ const _tablesSince = {
   'sync_state': 2,
   'meal_photos': 3,
   'reminder_settings': 4,
+  'privacy_consents': 6,
 };
 
 /// Abre um banco no formato de uma versão antiga do app, como num aparelho

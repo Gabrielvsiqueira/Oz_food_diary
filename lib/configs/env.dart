@@ -17,6 +17,13 @@ abstract final class Env {
     'GOOGLE_IOS_CLIENT_ID',
   );
 
+  /// Blocos de anúncio do banner da Home (AdMob). Vazios, o debug usa os
+  /// blocos de teste do Google e a versão da loja fica sem anúncios.
+  static const admobBannerAndroid = String.fromEnvironment(
+    'ADMOB_BANNER_ANDROID',
+  );
+  static const admobBannerIos = String.fromEnvironment('ADMOB_BANNER_IOS');
+
   /// Sem Supabase configurado, o app roda só com a sessão local
   /// (conta de demonstração), útil para desenvolver e para os testes.
   static bool get hasSupabase =>

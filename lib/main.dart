@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,6 +13,7 @@ import 'database/app_database.dart';
 import 'database/food_seed.dart';
 import 'repositories/drift_meal_repository.dart';
 import 'repositories/secure_session_storage.dart';
+import 'services/ads/ad_service.dart';
 import 'services/local_notification_scheduler.dart';
 import 'services/meal_photo_storage.dart';
 
@@ -58,6 +60,7 @@ Future<void> main() async {
       photos: photos,
       reminders: reminders,
       supabase: supabase,
+      ads: GoogleAdService.forPlatform(defaultTargetPlatform),
     ),
   );
 }

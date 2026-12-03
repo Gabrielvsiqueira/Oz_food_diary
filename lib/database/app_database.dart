@@ -30,6 +30,7 @@ String searchNameOf(Food food) =>
     SyncState,
     MealPhotos,
     ReminderSettings,
+    PrivacyConsents,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -51,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
   final Future<void> Function()? clearUserFiles;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -64,6 +65,7 @@ class AppDatabase extends _$AppDatabase {
         await m.alterTable(TableMigration(foods));
         await _replaceTacoCatalog();
       }
+      if (from < 6) await m.createTable(privacyConsents);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -122,6 +124,7 @@ class AppDatabase extends _$AppDatabase {
     weightEntries,
     meals,
     mealItems,
+    privacyConsents,
   ];
 
   /// Quantos registros ainda não foram enviados ao servidor.
@@ -145,6 +148,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> clearUserData() async {
     await transaction(() async {
       await delete(syncState).go();
+      await delete(privacyConsents).go();
       await delete(mealPhotos).go();
       await delete(reminderSettings).go();
       await delete(mealItems).go();

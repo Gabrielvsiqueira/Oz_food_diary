@@ -6,6 +6,7 @@ import '../../configs/routes/app_routes.dart';
 import '../../controllers/profile_controller.dart';
 import '../../controllers/session_controller.dart';
 import '../../controllers/sync_controller.dart';
+import '../../services/consent_service.dart';
 import '../../widgets/branding/oz_background.dart';
 import '../../widgets/branding/oz_logo.dart';
 
@@ -25,22 +26,39 @@ class _SplashPageState extends State<SplashPage> {
 
   /// Quem já entrou neste aparelho vai direto para a Home, mesmo offline.
   /// Com sessão mas sem perfil salvo aqui, tenta baixar os dados da conta;
-  /// se não houver nenhum, completa o onboarding.
+  /// se não houver nenhum, completa o onboarding. Sem o aceite da política
+  /// atual, passa antes pela tela de consentimento.
   Future<void> _start() async {
     final session = context.read<SessionController>();
     final profile = context.read<ProfileController>();
     final sync = context.read<SyncController>();
-    final (route, _) = await (
+    final consent = context.read<ConsentService>();
+    final (next, _) = await (
       session.restore().then((signedIn) async {
-        if (!signedIn) return AppRoutes.welcome;
-        if (await profile.load()) return AppRoutes.main;
-        await sync.syncNow();
-        return await profile.load() ? AppRoutes.main : AppRoutes.onboardingGoal;
+        if (!signedIn) return (route: AppRoutes.welcome, needsConsent: false);
+        var synced = false;
+        if (!await profile.load()) {
+          await sync.syncNow();
+          synced = true;
+        }
+        final route = await profile.load()
+            ? AppRoutes.main
+            : AppRoutes.onboardingGoal;
+        // O aceite pode ter sido feito em outro aparelho: baixa antes de
+        // pedir de novo.
+        if (await consent.needsConsent() && !synced) await sync.syncNow();
+        return (route: route, needsConsent: await consent.needsConsent());
       }),
       Future<void>.delayed(AppConstants.splashDuration),
     ).wait;
     if (!mounted) return;
-    Navigator.of(context).pushReplacementNamed(route);
+    if (next.needsConsent) {
+      Navigator.of(
+        context,
+      ).pushReplacementNamed(AppRoutes.consent, arguments: next.route);
+    } else {
+      Navigator.of(context).pushReplacementNamed(next.route);
+    }
   }
 
   @override

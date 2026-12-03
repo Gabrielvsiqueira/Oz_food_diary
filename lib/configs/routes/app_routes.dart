@@ -4,6 +4,7 @@ class AppRoutes {
   static const splash = '/';
   static const welcome = '/welcome';
   static const login = '/login';
+  static const consent = '/consent';
   static const onboardingGoal = '/onboarding/goal';
   static const onboardingGender = '/onboarding/gender';
   static const onboardingAge = '/onboarding/age';
