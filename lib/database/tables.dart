@@ -135,6 +135,19 @@ class FoodPortions extends Table {
   Set<Column> get primaryKey => {foodId, unit, grams};
 }
 
+/// Aceite da política de privacidade, um por versão (ver
+/// docs/arquitetura.md, seção 10). Sincroniza como os outros dados do
+/// usuário, mas no servidor é só inserção: é a prova do consentimento.
+@DataClassName('PrivacyConsentRow')
+class PrivacyConsents extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get policyVersion => text()();
+  DateTimeColumn get acceptedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Até onde cada tabela já foi baixada do servidor (cursor do pull da
 /// sincronização). Só existe no aparelho.
 @DataClassName('SyncStateRow')

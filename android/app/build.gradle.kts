@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// android/local.properties fica fora do git; guarda o App ID real do AdMob.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -29,6 +37,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // App ID do AdMob: o de teste do Google, a menos que local.properties
+        // defina admob.appId (o real, para a versão da loja).
+        manifestPlaceholders["admobAppId"] =
+            localProperties.getProperty("admob.appId")
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     buildTypes {

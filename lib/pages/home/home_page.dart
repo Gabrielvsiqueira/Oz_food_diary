@@ -15,6 +15,7 @@ import '../../models/daily_log.dart';
 import '../../models/meal.dart';
 import '../../models/nutrition_goal.dart';
 import '../../services/date_utils.dart';
+import '../../widgets/ads/home_banner_ad.dart';
 import '../../widgets/avatar/initials_avatar.dart';
 import '../../widgets/calendar/day_selector.dart';
 import '../../widgets/cards/meal_card.dart';
@@ -61,6 +62,7 @@ class HomePage extends StatelessWidget {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.primary,
+        bottomNavigationBar: const HomeBannerAd(),
         floatingActionButton: FloatingActionButton(
           tooltip: AppStrings.homeAddMeal,
           backgroundColor: AppColors.primary,

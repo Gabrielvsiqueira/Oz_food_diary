@@ -20,3 +20,8 @@ String dailyRecordId(String userId, String kind, DateTime day) => _uuid.v5(
 /// reaproveita as mesmas linhas em vez de criar novas.
 String mealItemId(String mealId, int position) =>
     _uuid.v5(_namespace, 'meal-item:$mealId:$position');
+
+/// Um aceite por usuário e versão da política: aceitar de novo, em qualquer
+/// aparelho, cai na mesma linha.
+String privacyConsentId(String userId, String policyVersion) =>
+    _uuid.v5(_namespace, 'privacy-consent:$userId:$policyVersion');

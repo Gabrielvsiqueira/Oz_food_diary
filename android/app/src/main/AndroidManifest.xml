@@ -3,9 +3,13 @@
     <!-- Lembretes de refeição: reagenda depois que o aparelho reinicia. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
-        android:label="oz_contador_de_calorias"
+        android:label="Oz"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- App ID do AdMob, definido no build.gradle.kts. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -57,6 +61,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Abrir a política e os termos no navegador (url_launcher). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>
